@@ -1,20 +1,34 @@
-# Skill Hunter
+# Skill Hunter — Autonomous Skill Discovery & Safe Installation for Hermes Agent
 
-The ultimate tool for discovering, vetting, and managing agent-ready skills from GitHub.
+**Skill Hunter** is an on-demand capability expansion workflow for **Hermes Agent** that searches GitHub repositories, audits candidate agent skills for prompt-injection or unsafe shell execution, and enforces a **human-in-the-loop Telegram approval gate** before installing anything into a local workspace.
 
-## Overview
-Skill Hunter is an AI-powered agentic tool designed to scan GitHub for high-quality agent skill repositories, verify their compatibility with Hermes Agent standards (SKILL.md compliance), and track emerging automation trends.
+---
 
-## Features
-- **Trend Scanning:** Scans GitHub for specific agent-skill keywords.
-- **Auto-Vetting:** Automatically checks repositories for valid `SKILL.md` manifests.
-- **Hermes Integration:** Exports discovered skills directly into your local `.hermes/skills/` directory.
+## Why Skill Hunter?
 
-## Getting Started
-```bash
-python3 scripts/setup.py
-python3 skill_hunter.py --query "agent-skills"
-```
+Autonomous agents frequently encounter specialized tasks—lead scraping, schema auditing, PDF generation, or browser automation—that benefit from modular `SKILL.md` playbooks. Blindly pulling third-party skills from public repositories introduces supply-chain and prompt-injection risks.
 
-## License
-MIT
+Skill Hunter solves this by splitting skill acquisition into four controlled stages:
+
+```text
+User Request (Telegram / CLI)
+        │
+        ▼
+┌───────────────────────────────┐
+│ 1. GitHub Discovery           │  Searches repos for SKILL.md & tool manifests
+└───────────────┬───────────────┘
+                │
+                ▼
+┌───────────────────────────────┐
+│ 2. Static & Security Audit    │  Inspects scripts, network calls & shell commands
+└───────────────┬───────────────┘
+                │
+                ▼
+┌───────────────────────────────┐
+│ 3. Telegram Approval Gate     │  Pauses execution; sends risk summary to owner
+└───────────────┬───────────────┘
+                │  (Explicit "Approve" reply)
+                ▼
+┌───────────────────────────────┐
+│ 4. Sandboxed Installation     │  Writes verified skill into ~/.hermes/skills/
+└───────────────────────────────┘
